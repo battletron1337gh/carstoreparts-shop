@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import { Package } from 'lucide-react';
 import { ProductWithDetails } from '@/types/database';
@@ -12,18 +14,29 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <Link
       href={`/product/${product.id}`}
-      className="group border rounded-lg overflow-hidden hover:shadow-md transition bg-white flex flex-col"
+      className="group relative rounded-2xl border border-white/10 bg-white/[0.03] overflow-hidden hover:border-[#f97316]/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#f97316]/5 flex flex-col"
     >
-      <div className="aspect-square bg-gray-100 flex items-center justify-center">
-        <Package className="w-12 h-12 text-gray-300 group-hover:text-gray-400 transition" />
+      <div className="aspect-square bg-gradient-to-br from-zinc-800 to-zinc-900 flex items-center justify-center relative overflow-hidden">
+        <div className="absolute inset-0 bg-[#f97316]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        <Package className="w-14 h-14 text-zinc-600 group-hover:text-[#f97316] group-hover:scale-110 transition-all duration-300" />
       </div>
-      <div className="p-4 flex flex-col flex-1">
-        <p className="text-xs text-gray-500 mb-1">{product.brand || 'Merkloos'}</p>
-        <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2 flex-1">{product.title}</h3>
-        <p className="text-sm text-gray-500 mb-3">{product.sku}</p>
+      <div className="p-5 flex flex-col flex-1">
+        <p className="text-xs text-[#f97316] font-medium mb-1 uppercase tracking-wider">
+          {product.brand || 'Merkloos'}
+        </p>
+        <h3 className="font-semibold text-white mb-2 line-clamp-2 flex-1 group-hover:text-[#f97316] transition-colors">
+          {product.title}
+        </h3>
+        <p className="text-sm text-zinc-500 mb-3 font-mono">{product.sku}</p>
         <div className="flex items-center justify-between mt-auto">
-          <span className="text-lg font-bold">€ {priceIncl.toFixed(2)}</span>
-          <span className={`text-xs px-2 py-1 rounded ${product.stock_quantity > 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+          <span className="text-xl font-bold text-white">€ {priceIncl.toFixed(2)}</span>
+          <span
+            className={`text-xs px-2.5 py-1 rounded-full font-medium ${
+              product.stock_quantity > 0
+                ? 'bg-green-500/10 text-green-400 border border-green-500/20'
+                : 'bg-red-500/10 text-red-400 border border-red-500/20'
+            }`}
+          >
             {product.stock_quantity > 0 ? 'Op voorraad' : 'Niet op voorraad'}
           </span>
         </div>

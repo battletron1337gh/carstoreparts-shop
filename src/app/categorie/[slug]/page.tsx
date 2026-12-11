@@ -4,6 +4,7 @@ import { getCategoryBySlug, getCategories, getProducts } from '@/lib/data/produc
 import { sampleCategories } from '@/lib/data/categories';
 import { Header } from '@/components/header';
 import { ProductCard } from '@/components/product-card';
+import { ChevronRight } from 'lucide-react';
 
 export async function generateStaticParams() {
   return sampleCategories.map((c) => ({ slug: c.slug }));
@@ -26,19 +27,27 @@ export default async function CategoryPage({ params }: Props) {
     getProducts({ categoryId: category.id }),
   ]);
 
+  const displayCategories = categories.length > 0 ? categories : sampleCategories;
+
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-black text-white">
       <Header />
-      <main className="flex-1 container mx-auto px-4 py-12">
-        <div className="flex flex-wrap gap-2 mb-8">
-          {categories.map((cat) => (
+      <main className="flex-1 container mx-auto px-4 pt-28 pb-16">
+        <nav className="flex items-center gap-2 text-sm text-zinc-500 mb-6">
+          <Link href="/" className="hover:text-white transition-colors">Home</Link>
+          <ChevronRight className="w-4 h-4" />
+          <span className="text-[#f97316]">{category.name}</span>
+        </nav>
+
+        <div className="flex flex-wrap gap-2 mb-10">
+          {displayCategories.map((cat) => (
             <Link
               key={cat.id}
               href={`/categorie/${cat.slug}`}
-              className={`px-4 py-2 rounded-full text-sm transition ${
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
                 cat.slug === slug
-                  ? 'bg-gray-900 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  ? 'bg-[#f97316] text-black'
+                  : 'bg-white/5 text-zinc-400 border border-white/10 hover:border-[#f97316]/30 hover:text-white'
               }`}
             >
               {cat.name}
@@ -46,11 +55,13 @@ export default async function CategoryPage({ params }: Props) {
           ))}
         </div>
 
-        <h1 className="text-3xl font-bold mb-4">{category.name}</h1>
-        <p className="text-gray-600 mb-8">{category.description}</p>
+        <div className="mb-10">
+          <h1 className="text-4xl md:text-5xl font-bold mb-3">{category.name}</h1>
+          <p className="text-zinc-400 text-lg">{category.description}</p>
+        </div>
 
         {products.length === 0 ? (
-          <div className="border rounded-lg p-12 text-center text-gray-500">
+          <div className="border border-white/10 rounded-2xl p-16 text-center text-zinc-500 bg-white/[0.02]">
             <p className="text-lg">Nog geen producten in deze categorie.</p>
             <p className="text-sm mt-2">Producten worden binnenkort toegevoegd.</p>
           </div>
@@ -62,9 +73,9 @@ export default async function CategoryPage({ params }: Props) {
           </div>
         )}
       </main>
-      <footer className="border-t py-8 bg-gray-50">
-        <div className="container mx-auto px-4 text-center text-sm text-gray-600">
-          © {new Date().getFullYear()} CarStore Parts — onderdeel van CarStore Cuijk
+      <footer className="border-t border-white/10 py-8 bg-black">
+        <div className="container mx-auto px-4 text-center text-sm text-zinc-500">
+          © {new Date().getFullYear()} CarStore Parts
         </div>
       </footer>
     </div>

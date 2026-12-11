@@ -1,15 +1,32 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { lookupRdwVehicle, normalizeKenteken, RdwVehicle } from '@/lib/rdw';
+import { Search, Car, Wrench } from 'lucide-react';
+import { gsap } from 'gsap';
 
-export function KentekenSearch() {
+interface KentekenSearchProps {
+  variant?: 'hero' | 'compact';
+}
+
+export function KentekenSearch({ variant = 'compact' }: KentekenSearchProps) {
   const [plate, setPlate] = useState('');
   const [loading, setLoading] = useState(false);
   const [vehicle, setVehicle] = useState<RdwVehicle | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (wrapperRef.current && variant === 'hero') {
+      gsap.fromTo(
+        wrapperRef.current,
+        { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', delay: 0.4 }
+      );
+    }
+  }, [variant]);
 
   async function handleSearch(e: React.FormEvent) {
     e.preventDefault();
@@ -37,36 +54,86 @@ export function KentekenSearch() {
     }
   }
 
+  const isHero = variant === 'hero';
+
   return (
-    <div className="space-y-4">
-      <form onSubmit={handleSearch} className="flex flex-col md:flex-row gap-2">
-        <Input
-          placeholder="Bijv. AB-123-CD"
-          value={plate}
-          onChange={(e) => setPlate(e.target.value)}
-          className="flex-1 uppercase"
-          maxLength={10}
-        />
-        <Button type="submit" disabled={loading}>
-          {loading ? 'Zoeken...' : 'Kenteken opzoeken'}
+    <div ref={wrapperRef} className={`w-full ${isHero ? 'max-w-2xl' : 'max-w-xl'}`}>
+      <form
+        onSubmit={handleSearch}
+        className={`relative flex items-center gap-2 p-2 rounded-2xl border border-white/15 bg-white/5 backdrop-blur-sm shadow-2xl shadow-black/40 ${
+          isHero ? 'ring-1 ring-[#f97316]/20' : ''
+        }`}
+      >
+        <div className="relative flex-1">
+          <Car className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#f97316]" />
+          <Input
+            placeholder="AB-123-CD"
+            value={plate}
+            onChange={(e) => setPlate(e.target.value.toUpperCase())}
+            className={`pl-12 pr-4 border-0 bg-transparent text-white placeholder:text-zinc-500 focus-visible:ring-0 focus-visible:ring-offset-0 uppercase font-bold tracking-widest ${
+              isHero ? 'text-xl py-6' : 'text-base py-5'
+            }`}
+            maxLength={10}
+          />
+        </div>
+        <Button
+          type="submit"
+          disabled={loading}
+          className={`bg-[#f97316] hover:bg-[#ea580c] text-black font-bold transition-all hover:scale-105 ${
+            isHero ? 'px-8 py-6 text-lg rounded-xl' : 'px-6 py-5 rounded-xl'
+          }`}
+        >
+          {loading ? (
+            <span className="flex items-center gap-2">
+              <Wrench className="w-4 h-4 animate-spin" />
+              Zoeken
+            </span>
+          ) : (
+            <span className="flex items-center gap-2">
+              <Search className="w-4 h-4" />
+              Zoeken
+            </span>
+          )}
         </Button>
       </form>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && (
+        <p className="mt-3 text-sm text-red-400 bg-red-950/50 border border-red-900/50 rounded-lg px-4 py-2">
+          {error}
+        </p>
+      )}
 
       {vehicle && (
-        <div className="bg-gray-50 border rounded-lg p-4 text-left">
-          <p className="text-sm text-gray-500 mb-1">Gevonden voertuig</p>
-          <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-            <span className="font-semibold">{vehicle.brand} {vehicle.model}</span>
-            <span>{vehicle.year}</span>
-            <span className="capitalize">{vehicle.fuelType}</span>
-            <span>{vehicle.engineCapacity ? `${vehicle.engineCapacity} cc` : ''}</span>
-            <span>{vehicle.vehicleType}</span>
+        <div className="mt-4 bg-zinc-900/80 border border-[#f97316]/30 rounded-xl p-5 text-left">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-10 h-10 rounded-lg bg-[#f97316]/10 flex items-center justify-center">
+              <Car className="w-5 h-5 text-[#f97316]" />
+            </div>
+            <div>
+              <p className="text-xs text-zinc-500 uppercase tracking-wider">Gevonden voertuig</p>
+              <p className="text-lg font-bold text-white">
+                {vehicle.brand} {vehicle.model}
+              </p>
+            </div>
           </div>
-          <p className="text-xs text-gray-400 mt-2">
-            {vehicle.type} / {vehicle.variant} / {vehicle.uitvoering}
-          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+            <div className="bg-black/40 rounded-lg p-3">
+              <p className="text-zinc-500 text-xs">Bouwjaar</p>
+              <p className="font-semibold text-white">{vehicle.year}</p>
+            </div>
+            <div className="bg-black/40 rounded-lg p-3">
+              <p className="text-zinc-500 text-xs">Brandstof</p>
+              <p className="font-semibold text-white capitalize">{vehicle.fuelType}</p>
+            </div>
+            <div className="bg-black/40 rounded-lg p-3">
+              <p className="text-zinc-500 text-xs">Motor</p>
+              <p className="font-semibold text-white">{vehicle.engineCapacity ? `${vehicle.engineCapacity} cc` : '-'}</p>
+            </div>
+            <div className="bg-black/40 rounded-lg p-3">
+              <p className="text-zinc-500 text-xs">Type</p>
+              <p className="font-semibold text-white">{vehicle.vehicleType || '-'}</p>
+            </div>
+          </div>
         </div>
       )}
     </div>
