@@ -5,6 +5,7 @@ import { getProductById, getProducts } from '@/lib/data/products';
 import { Header } from '@/components/header';
 import { AddToCartButton } from '@/components/add-to-cart-button';
 import { DeliveryInfo } from '@/components/delivery-info';
+import { ShippingPromise } from '@/components/shipping-promise';
 
 export async function generateStaticParams() {
   const products = await getProducts({ limit: 100 });
@@ -83,6 +84,8 @@ export default async function ProductPage({ params }: Props) {
                 <AddToCartButton product={product} />
               </div>
             </div>
+
+            <ShippingPromise />
 
             <DeliveryInfo variant="full" />
           </div>
