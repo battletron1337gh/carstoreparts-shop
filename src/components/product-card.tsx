@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Package } from 'lucide-react';
 import { ProductWithDetails } from '@/types/database';
+import { QuickAddButton } from './quick-add-button';
 
 interface ProductCardProps {
   product: ProductWithDetails;
@@ -39,6 +40,9 @@ export function ProductCard({ product }: ProductCardProps) {
           >
             {product.stock_quantity > 0 ? 'Op voorraad' : 'Niet op voorraad'}
           </span>
+        </div>
+        <div className="mt-4 pt-4 border-t border-white/10">
+          <QuickAddButton product={product} />
         </div>
       </div>
     </Link>

@@ -1,0 +1,272 @@
+'use client';
+
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+
+type Locale = 'nl' | 'en' | 'de';
+
+interface LanguageContextType {
+  locale: Locale;
+  setLocale: (locale: Locale) => void;
+  t: (key: string) => string;
+}
+
+const translations: Record<Locale, Record<string, string>> = {
+  nl: {
+    'nav.home': 'Home',
+    'nav.cart': 'Winkelwagen',
+    'nav.admin': 'Admin',
+    'nav.brakes': 'Remmen',
+    'nav.filters': 'Filters',
+    'nav.tires': 'Banden',
+    'nav.oil': 'Olie',
+    'hero.badge': 'Auto-onderdelen & banden',
+    'hero.title1': 'Vind',
+    'hero.title2': 'onderdelen',
+    'hero.title3': 'voor jouw',
+    'hero.title4': 'auto',
+    'hero.subtitle': 'Zoek op kenteken, artikelnummer of categorie. Snelle levering van A-merk en budget auto-onderdelen.',
+    'hero.reviews': '4.9/5 klantbeoordeling',
+    'hero.shipping': 'Gratis verzending vanaf €75',
+    'hero.scroll': 'Scroll naar beneden',
+    'categories.title': 'Categorieën',
+    'categories.subtitle': 'Alles voor je auto',
+    'categories.cta': 'Bekijk assortiment',
+    'features.title': 'Waarom wij?',
+    'features.subtitle': 'De garage-ervaring, online',
+    'feature.assortment': 'Ruim assortiment',
+    'feature.assortment.desc': 'A-merken en budget alternatieven voor vrijwel elk merk.',
+    'feature.warranty': 'Garantie',
+    'feature.warranty.desc': '2 jaar garantie op al onze onderdelen en accu\'s.',
+    'feature.delivery': 'Snelle levering',
+    'feature.delivery.desc': 'Besteld voor 17:00, morgen in huis.',
+    'feature.license': 'Kenteken check',
+    'feature.license.desc': 'Vul je kenteken in en vind direct passende onderdelen.',
+    'cta.title': 'Klaar om te bestellen?',
+    'cta.subtitle': 'Vul je kenteken in en ontdek welke onderdelen passen bij jouw auto.',
+    'footer.copy': 'Onderdeel van CarStore Cuijk',
+    'delivery.title': 'Levering',
+    'delivery.before15': 'Voor 15:00 besteld',
+    'delivery.sameDay': 'Zelfde dag verzonden',
+    'delivery.carriers': 'PostNL of DHL',
+    'delivery.trusted': 'Vertrouwde vervoerders',
+    'delivery.return': 'Gratis retour',
+    'delivery.returnDays': '30 dagen retourrecht',
+    'product.sku': 'Artikelnummer',
+    'product.inclVat': 'incl. BTW',
+    'product.exclVat': 'Excl. BTW',
+    'product.stock': 'op voorraad',
+    'product.outOfStock': 'Niet op voorraad',
+    'product.freeReturn': 'Gratis retour',
+    'product.description': 'Productomschrijving',
+    'product.oem': 'OEM-nummers',
+    'product.fits': 'Geschikt voor',
+    'product.addToCart': 'In winkelwagen',
+    'product.added': 'Toegevoegd',
+    'cart.title': 'Winkelwagen',
+    'cart.empty': 'Je winkelwagen is nog leeg.',
+    'cart.shopNow': 'Ga naar de shop',
+    'cart.subtotal': 'Subtotaal',
+    'cart.vat': 'BTW',
+    'cart.shipping': 'Verzendkosten',
+    'cart.total': 'Totaal',
+    'cart.checkout': 'Ga verder naar checkout',
+    'cart.continue': 'Verder winkelen',
+    'cart.remove': 'Verwijder',
+    'cart.perPiece': 'per stuk',
+    'category.productsFound': 'producten gevonden',
+    'category.productFound': 'product gevonden',
+    'category.noProducts': 'Nog geen producten in deze categorie.',
+    'category.comingSoon': 'Producten worden binnenkort toegevoegd.',
+    'filter.categories': 'Categorieën',
+    'filter.filterBy': 'Filter op categorie',
+    'quickAdd.add': 'In winkelwagen',
+    'quickAdd.added': 'Toegevoegd',
+    'theme.light': 'Licht',
+    'theme.dark': 'Donker',
+    'theme.system': 'Systeem',
+  },
+  en: {
+    'nav.home': 'Home',
+    'nav.cart': 'Cart',
+    'nav.admin': 'Admin',
+    'nav.brakes': 'Brakes',
+    'nav.filters': 'Filters',
+    'nav.tires': 'Tires',
+    'nav.oil': 'Oil',
+    'hero.badge': 'Car parts & tires',
+    'hero.title1': 'Find',
+    'hero.title2': 'parts',
+    'hero.title3': 'for your',
+    'hero.title4': 'car',
+    'hero.subtitle': 'Search by license plate, part number or category. Fast delivery of OEM and budget car parts.',
+    'hero.reviews': '4.9/5 customer rating',
+    'hero.shipping': 'Free shipping from €75',
+    'hero.scroll': 'Scroll down',
+    'categories.title': 'Categories',
+    'categories.subtitle': 'Everything for your car',
+    'categories.cta': 'View assortment',
+    'features.title': 'Why us?',
+    'features.subtitle': 'The garage experience, online',
+    'feature.assortment': 'Wide assortment',
+    'feature.assortment.desc': 'OEM and budget alternatives for almost every brand.',
+    'feature.warranty': 'Warranty',
+    'feature.warranty.desc': '2 year warranty on all our parts and batteries.',
+    'feature.delivery': 'Fast delivery',
+    'feature.delivery.desc': 'Ordered before 17:00, delivered tomorrow.',
+    'feature.license': 'License plate check',
+    'feature.license.desc': 'Enter your license plate and find matching parts instantly.',
+    'cta.title': 'Ready to order?',
+    'cta.subtitle': 'Enter your license plate and discover which parts fit your car.',
+    'footer.copy': 'Part of CarStore Cuijk',
+    'delivery.title': 'Delivery',
+    'delivery.before15': 'Ordered before 15:00',
+    'delivery.sameDay': 'Shipped same day',
+    'delivery.carriers': 'PostNL or DHL',
+    'delivery.trusted': 'Trusted carriers',
+    'delivery.return': 'Free returns',
+    'delivery.returnDays': '30 day return policy',
+    'product.sku': 'SKU',
+    'product.inclVat': 'incl. VAT',
+    'product.exclVat': 'Excl. VAT',
+    'product.stock': 'in stock',
+    'product.outOfStock': 'Out of stock',
+    'product.freeReturn': 'Free return',
+    'product.description': 'Description',
+    'product.oem': 'OEM numbers',
+    'product.fits': 'Fits',
+    'product.addToCart': 'Add to cart',
+    'product.added': 'Added',
+    'cart.title': 'Cart',
+    'cart.empty': 'Your cart is empty.',
+    'cart.shopNow': 'Go to shop',
+    'cart.subtotal': 'Subtotal',
+    'cart.vat': 'VAT',
+    'cart.shipping': 'Shipping',
+    'cart.total': 'Total',
+    'cart.checkout': 'Proceed to checkout',
+    'cart.continue': 'Continue shopping',
+    'cart.remove': 'Remove',
+    'cart.perPiece': 'per piece',
+    'category.productsFound': 'products found',
+    'category.productFound': 'product found',
+    'category.noProducts': 'No products in this category yet.',
+    'category.comingSoon': 'Products will be added soon.',
+    'filter.categories': 'Categories',
+    'filter.filterBy': 'Filter by category',
+    'quickAdd.add': 'Add to cart',
+    'quickAdd.added': 'Added',
+    'theme.light': 'Light',
+    'theme.dark': 'Dark',
+    'theme.system': 'System',
+  },
+  de: {
+    'nav.home': 'Startseite',
+    'nav.cart': 'Warenkorb',
+    'nav.admin': 'Admin',
+    'nav.brakes': 'Bremsen',
+    'nav.filters': 'Filter',
+    'nav.tires': 'Reifen',
+    'nav.oil': 'Öl',
+    'hero.badge': 'Autoteile & Reifen',
+    'hero.title1': 'Finde',
+    'hero.title2': 'Teile',
+    'hero.title3': 'für dein',
+    'hero.title4': 'Auto',
+    'hero.subtitle': 'Suche nach Kennzeichen, Artikelnummer oder Kategorie. Schnelle Lieferung von Original- und Budget-Autoteilen.',
+    'hero.reviews': '4,9/5 Kundenbewertung',
+    'hero.shipping': 'Kostenloser Versand ab €75',
+    'hero.scroll': 'Nach unten scrollen',
+    'categories.title': 'Kategorien',
+    'categories.subtitle': 'Alles für dein Auto',
+    'categories.cta': 'Sortiment ansehen',
+    'features.title': 'Warum wir?',
+    'features.subtitle': 'Das Garage-Erlebnis, online',
+    'feature.assortment': 'Großes Sortiment',
+    'feature.assortment.desc': 'Original- und Budget-Alternativen für fast jede Marke.',
+    'feature.warranty': 'Garantie',
+    'feature.warranty.desc': '2 Jahre Garantie auf alle Teile und Batterien.',
+    'feature.delivery': 'Schnelle Lieferung',
+    'feature.delivery.desc': 'Vor 17:00 Uhr bestellt, morgen geliefert.',
+    'feature.license': 'Kennzeichen-Check',
+    'feature.license.desc': 'Gib dein Kennzeichen ein und finde passende Teile.',
+    'cta.title': 'Bereit zu bestellen?',
+    'cta.subtitle': 'Gib dein Kennzeichen ein und entdecke passende Teile für dein Auto.',
+    'footer.copy': 'Teil von CarStore Cuijk',
+    'delivery.title': 'Lieferung',
+    'delivery.before15': 'Vor 15:00 Uhr bestellt',
+    'delivery.sameDay': 'Am selben Tag versandt',
+    'delivery.carriers': 'PostNL oder DHL',
+    'delivery.trusted': 'Vertrauenswürdige Versender',
+    'delivery.return': 'Kostenlose Rückgabe',
+    'delivery.returnDays': '30 Tage Rückgaberecht',
+    'product.sku': 'Artikelnummer',
+    'product.inclVat': 'inkl. MwSt.',
+    'product.exclVat': 'zzgl. MwSt.',
+    'product.stock': 'auf Lager',
+    'product.outOfStock': 'Nicht auf Lager',
+    'product.freeReturn': 'Kostenlose Rückgabe',
+    'product.description': 'Produktbeschreibung',
+    'product.oem': 'OEM-Nummern',
+    'product.fits': 'Passend für',
+    'product.addToCart': 'In den Warenkorb',
+    'product.added': 'Hinzugefügt',
+    'cart.title': 'Warenkorb',
+    'cart.empty': 'Dein Warenkorb ist noch leer.',
+    'cart.shopNow': 'Zum Shop',
+    'cart.subtotal': 'Zwischensumme',
+    'cart.vat': 'MwSt.',
+    'cart.shipping': 'Versand',
+    'cart.total': 'Gesamt',
+    'cart.checkout': 'Zur Kasse',
+    'cart.continue': 'Weiter einkaufen',
+    'cart.remove': 'Entfernen',
+    'cart.perPiece': 'pro Stück',
+    'category.productsFound': 'Produkte gefunden',
+    'category.productFound': 'Produkt gefunden',
+    'category.noProducts': 'Noch keine Produkte in dieser Kategorie.',
+    'category.comingSoon': 'Produkte werden bald hinzugefügt.',
+    'filter.categories': 'Kategorien',
+    'filter.filterBy': 'Nach Kategorie filtern',
+    'quickAdd.add': 'In den Warenkorb',
+    'quickAdd.added': 'Hinzugefügt',
+    'theme.light': 'Hell',
+    'theme.dark': 'Dunkel',
+    'theme.system': 'System',
+  },
+};
+
+const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const [locale, setLocaleState] = useState<Locale>('nl');
+
+  useEffect(() => {
+    const saved = localStorage.getItem('carstoreparts-locale') as Locale | null;
+    if (saved && translations[saved]) {
+      setLocaleState(saved);
+    }
+  }, []);
+
+  function setLocale(locale: Locale) {
+    setLocaleState(locale);
+    localStorage.setItem('carstoreparts-locale', locale);
+  }
+
+  function t(key: string): string {
+    return translations[locale][key] || translations.nl[key] || key;
+  }
+
+  return (
+    <LanguageContext.Provider value={{ locale, setLocale, t }}>
+      {children}
+    </LanguageContext.Provider>
+  );
+}
+
+export function useLanguage() {
+  const context = useContext(LanguageContext);
+  if (!context) {
+    throw new Error('useLanguage must be used within LanguageProvider');
+  }
+  return context;
+}

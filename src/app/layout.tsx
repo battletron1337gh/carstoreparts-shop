@@ -3,6 +3,8 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/lib/cart-context";
 import { SmoothScrollProvider } from "@/components/smooth-scroll";
+import { ThemeProvider } from "@/components/theme-provider";
+import { LanguageProvider } from "@/lib/language-context";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -21,9 +23,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
-        <CartProvider>
-          <SmoothScrollProvider>{children}</SmoothScrollProvider>
-        </CartProvider>
+        <ThemeProvider>
+          <LanguageProvider>
+            <CartProvider>
+              <SmoothScrollProvider>{children}</SmoothScrollProvider>
+            </CartProvider>
+          </LanguageProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

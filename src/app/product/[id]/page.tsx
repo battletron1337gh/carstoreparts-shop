@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Package, ChevronRight, Check } from 'lucide-react';
+import { Package, ChevronRight, Check, ShieldCheck, Truck, Clock, RotateCcw } from 'lucide-react';
 import { getProductById, getProducts } from '@/lib/data/products';
 import { Header } from '@/components/header';
 import { AddToCartButton } from '@/components/add-to-cart-button';
+import { DeliveryInfo } from '@/components/delivery-info';
 
 export async function generateStaticParams() {
   const products = await getProducts({ limit: 100 });
@@ -25,6 +26,12 @@ export default async function ProductPage({ params }: Props) {
 
   const priceIncl = product.price_sell * (1 + product.vat_rate / 100);
 
+  const badges = [
+    { icon: ShieldCheck, label: '2 jaar garantie' },
+    { icon: RotateCcw, label: '30 dagen retour' },
+    { icon: Truck, label: 'PostNL of DHL' },
+  ];
+
   return (
     <div className="min-h-screen flex flex-col bg-black text-white">
       <Header />
@@ -36,87 +43,96 @@ export default async function ProductPage({ params }: Props) {
             {product.category?.name || 'Categorie'}
           </Link>
           <ChevronRight className="w-4 h-4" />
-          <span className="text-zinc-300 truncate max-w-[200px]">{product.title}</span>
+          <span className="text-zinc-300 truncate max-w-[180px] md:max-w-[280px]">{product.title}</span>
         </nav>
 
-        <div className="grid md:grid-cols-2 gap-12">
-          <div className="bg-gradient-to-br from-zinc-800 to-zinc-900 rounded-3xl aspect-square flex items-center justify-center border border-white/10">
-            <Package className="w-32 h-32 text-zinc-600" />
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
+          {/* Product image */}
+          <div className="bg-gradient-to-br from-zinc-900 to-black rounded-3xl aspect-square flex items-center justify-center border border-white/10 relative overflow-hidden">
+            <div className="absolute inset-0 bg-pattern opacity-50" />
+            <Package className="w-24 h-24 md:w-32 md:h-32 text-zinc-700 relative z-10" />
           </div>
 
-          <div>
-            <p className="text-sm text-[#c8102e] font-medium uppercase tracking-wider mb-2">
-              {product.brand || 'Merkloos'}
-            </p>
-            <h1 className="text-3xl md:text-4xl font-bold mb-4">{product.title}</h1>
-            <p className="text-zinc-500 font-mono text-sm mb-6">{product.sku}</p>
-
-            <p className="text-4xl font-bold text-white mb-2">
-              € {priceIncl.toFixed(2)}
-              <span className="text-base font-normal text-zinc-500 ml-2">incl. BTW</span>
-            </p>
-            <p className="text-sm text-zinc-500 mb-6">
-              Excl. BTW: € {product.price_sell.toFixed(2)} · BTW {product.vat_rate}%
-            </p>
-
-            <p className="text-zinc-300 mb-8 leading-relaxed">
-              {product.description || 'Geen omschrijving beschikbaar.'}
-            </p>
-
-            <div className="flex items-center gap-4 mb-8">
-              <span
-                className={`px-4 py-2 rounded-full text-sm font-medium ${
-                  product.stock_quantity > 0
-                    ? 'bg-green-500/10 text-green-400 border border-green-500/20'
-                    : 'bg-red-500/10 text-red-400 border border-red-500/20'
-                }`}
-              >
-                {product.stock_quantity > 0 ? `${product.stock_quantity} op voorraad` : 'Niet op voorraad'}
-              </span>
-              <span className="flex items-center gap-1 text-sm text-zinc-400">
-                <Check className="w-4 h-4 text-green-400" /> Gratis retour
+          {/* Product info */}
+          <div className="flex flex-col">
+            <div className="mb-1">
+              <span className="text-xs font-semibold text-[#c8102e] uppercase tracking-wider">
+                {product.brand || 'Merkloos'}
               </span>
             </div>
+            <h1 className="text-2xl md:text-4xl font-bold mb-3">{product.title}</h1>
+            <p className="text-sm text-zinc-500 font-mono mb-6">{product.sku}</p>
 
-            <AddToCartButton product={product} />
+            <div className="flex flex-wrap items-center gap-3 mb-6">
+              {badges.map((badge, i) => (
+                <span key={i} className="flex items-center gap-1.5 text-xs text-zinc-400 bg-white/5 border border-white/10 px-3 py-1.5 rounded-full">
+                  <badge.icon className="w-3.5 h-3.5 text-[#c8102e]" /> {badge.label}
+                </span>
+              ))}
+            </div>
 
-            {product.oem_numbers.length > 0 && (
-              <div className="mt-10 pt-8 border-t border-white/10">
-                <h2 className="font-semibold mb-4 text-lg">OEM-nummers</h2>
-                <div className="flex flex-wrap gap-2">
-                  {product.oem_numbers.map((oem) => (
-                    <span
-                      key={oem.id}
-                      className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-sm font-mono text-zinc-300"
-                    >
-                      {oem.oem_number}
-                    </span>
-                  ))}
-                </div>
+            <div className="p-5 rounded-2xl border border-white/10 bg-white/[0.03] mb-6">
+              <p className="text-3xl md:text-4xl font-bold text-white">
+                € {priceIncl.toFixed(2)}
+                <span className="text-sm font-normal text-zinc-500 ml-2">incl. BTW</span>
+              </p>
+              <p className="text-sm text-zinc-500 mt-1">
+                Excl. BTW: € {product.price_sell.toFixed(2)} · BTW {product.vat_rate}%
+              </p>
+              <div className="mt-4">
+                <AddToCartButton product={product} />
               </div>
-            )}
+            </div>
 
-            {product.compatibilities.length > 0 && (
-              <div className="mt-8 pt-8 border-t border-white/10">
-                <h2 className="font-semibold mb-4 text-lg">Geschikt voor</h2>
-                <div className="grid sm:grid-cols-2 gap-2">
-                  {product.compatibilities.slice(0, 10).map((compat) => (
-                    <div
-                      key={compat.id}
-                      className="px-4 py-3 bg-white/5 rounded-lg text-sm text-zinc-300"
-                    >
-                      <span className="font-medium text-white">{compat.brand} {compat.model}</span>
-                      {compat.year_from && compat.year_to && (
-                        <span className="text-zinc-500"> ({compat.year_from}-{compat.year_to})</span>
-                      )}
-                      {compat.type && <span className="text-zinc-500"> · {compat.type}</span>}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+            <DeliveryInfo variant="full" />
           </div>
         </div>
+
+        {/* Details sections */}
+        <div className="grid md:grid-cols-2 gap-8 mt-12">
+          <section className="border border-white/10 rounded-2xl p-6 bg-white/[0.02]">
+            <h2 className="text-lg font-semibold mb-4">Productomschrijving</h2>
+            <p className="text-zinc-300 leading-relaxed">
+              {product.description || 'Geen omschrijving beschikbaar.'}
+            </p>
+          </section>
+
+          {product.oem_numbers.length > 0 && (
+            <section className="border border-white/10 rounded-2xl p-6 bg-white/[0.02]">
+              <h2 className="text-lg font-semibold mb-4">OEM-nummers</h2>
+              <div className="flex flex-wrap gap-2">
+                {product.oem_numbers.map((oem) => (
+                  <span
+                    key={oem.id}
+                    className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-sm font-mono text-zinc-300"
+                  >
+                    {oem.oem_number}
+                  </span>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+
+        {product.compatibilities.length > 0 && (
+          <section className="border border-white/10 rounded-2xl p-6 bg-white/[0.02] mt-8">
+            <h2 className="text-lg font-semibold mb-4">Geschikt voor</h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {product.compatibilities.slice(0, 12).map((compat) => (
+                <div
+                  key={compat.id}
+                  className="px-4 py-3 bg-white/5 rounded-lg text-sm text-zinc-300"
+                >
+                  <span className="font-medium text-white">{compat.brand} {compat.model}</span>
+                  {compat.year_from && compat.year_to && (
+                    <span className="text-zinc-500"> ({compat.year_from}-{compat.year_to})</span>
+                  )}
+                  {compat.type && <span className="text-zinc-500"> · {compat.type}</span>}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
       <footer className="border-t border-white/10 py-8 bg-black">
         <div className="container mx-auto px-4 text-center text-sm text-zinc-500">

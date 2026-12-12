@@ -3,18 +3,22 @@
 import Link from 'next/link';
 import { ShoppingCart, Menu, X } from 'lucide-react';
 import { useCart } from '@/lib/cart-context';
+import { useLanguage } from '@/lib/language-context';
 import { useState } from 'react';
+import { ThemeToggle } from './theme-toggle';
+import { LanguageSwitcher } from './language-switcher';
 
 export function Header() {
   const { getItemCount } = useCart();
+  const { t } = useLanguage();
   const count = getItemCount();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navLinks = [
-    { href: '/categorie/remmen', label: 'Remmen' },
-    { href: '/categorie/filters', label: 'Filters' },
-    { href: '/categorie/banden', label: 'Banden' },
-    { href: '/categorie/olie', label: 'Olie' },
+    { href: '/categorie/remmen', label: t('nav.brakes') || 'Remmen' },
+    { href: '/categorie/filters', label: t('nav.filters') || 'Filters' },
+    { href: '/categorie/banden', label: t('nav.tires') || 'Banden' },
+    { href: '/categorie/olie', label: t('nav.oil') || 'Olie' },
   ];
 
   return (
@@ -38,14 +42,18 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-2">
+            <LanguageSwitcher />
+            <ThemeToggle />
+          </div>
           <Link
             href="/winkelwagen"
             className="relative p-2 text-zinc-300 hover:text-white transition-colors"
           >
             <ShoppingCart className="w-5 h-5" />
             {count > 0 && (
-              <span className="absolute -top-1 -right-1 bg-[#c8102e] text-black text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 bg-[#c8102e] text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
                 {count}
               </span>
             )}
@@ -68,6 +76,10 @@ export function Header() {
 
       {mobileOpen && (
         <nav className="md:hidden border-t border-white/10 bg-black/95 px-4 py-4 space-y-3">
+          <div className="flex items-center justify-between pb-3 border-b border-white/10">
+            <LanguageSwitcher />
+            <ThemeToggle />
+          </div>
           {navLinks.map((link) => (
             <Link
               key={link.href}
