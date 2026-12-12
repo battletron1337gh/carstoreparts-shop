@@ -22,7 +22,7 @@ export default function CheckoutPage() {
             <p className="text-xl mb-4">Je winkelwagen is leeg.</p>
             <Link
               href="/"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-[#f97316] text-black rounded-xl font-semibold hover:bg-[#ea580c] transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[#c8102e] text-black rounded-xl font-semibold hover:bg-[#a00d24] transition-colors"
             >
               Ga terug naar de shop
             </Link>
@@ -32,7 +32,7 @@ export default function CheckoutPage() {
             <div className="space-y-6">
               <div className="border border-white/10 rounded-2xl p-6 bg-white/[0.02]">
                 <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-                  <span className="w-8 h-8 rounded-lg bg-[#f97316]/10 flex items-center justify-center text-[#f97316] text-sm">1</span>
+                  <span className="w-8 h-8 rounded-lg bg-[#c8102e]/10 flex items-center justify-center text-[#c8102e] text-sm">1</span>
                   Factuur- & bezorgadres
                 </h2>
                 <div className="grid grid-cols-2 gap-4">
@@ -50,7 +50,7 @@ export default function CheckoutPage() {
 
               <div className="border border-white/10 rounded-2xl p-6 bg-white/[0.02]">
                 <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-                  <span className="w-8 h-8 rounded-lg bg-[#f97316]/10 flex items-center justify-center text-[#f97316] text-sm">2</span>
+                  <span className="w-8 h-8 rounded-lg bg-[#c8102e]/10 flex items-center justify-center text-[#c8102e] text-sm">2</span>
                   Bedrijf (optioneel)
                 </h2>
                 <Input placeholder="Bedrijfsnaam" className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600" />
@@ -59,23 +59,23 @@ export default function CheckoutPage() {
 
               <div className="border border-white/10 rounded-2xl p-6 bg-white/[0.02]">
                 <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-                  <span className="w-8 h-8 rounded-lg bg-[#f97316]/10 flex items-center justify-center text-[#f97316] text-sm">3</span>
+                  <span className="w-8 h-8 rounded-lg bg-[#c8102e]/10 flex items-center justify-center text-[#c8102e] text-sm">3</span>
                   Verzending
                 </h2>
-                <label className="flex items-center gap-4 p-4 rounded-xl border border-white/10 bg-white/5 cursor-pointer hover:border-[#f97316]/30 transition-colors">
-                  <Truck className="w-6 h-6 text-[#f97316]" />
+                <label className="flex items-center gap-4 p-4 rounded-xl border border-white/10 bg-white/5 cursor-pointer hover:border-[#c8102e]/30 transition-colors">
+                  <Truck className="w-6 h-6 text-[#c8102e]" />
                   <div className="flex-1">
                     <p className="font-medium">Standaard verzending</p>
                     <p className="text-sm text-zinc-500">Berekend na bestelling</p>
                   </div>
-                  <input type="radio" name="shipping" defaultChecked className="w-5 h-5 accent-[#f97316]" />
+                  <input type="radio" name="shipping" defaultChecked className="w-5 h-5 accent-[#c8102e]" />
                 </label>
               </div>
             </div>
 
             <div className="border border-white/10 rounded-2xl p-6 bg-white/[0.02] h-fit lg:sticky lg:top-28">
               <h2 className="text-xl font-semibold mb-6 flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-[#f97316]" />
+                <CreditCard className="w-5 h-5 text-[#c8102e]" />
                 Besteloverzicht
               </h2>
               <div className="space-y-3 text-sm mb-6">
@@ -107,7 +107,7 @@ export default function CheckoutPage() {
                   <span>€ {getTotal().toFixed(2)}</span>
                 </div>
               </div>
-              <Button className="w-full mt-6 bg-[#f97316] hover:bg-[#ea580c] text-black font-bold py-6 rounded-xl" disabled>
+              <Button className="w-full mt-6 bg-[#c8102e] hover:bg-[#a00d24] text-black font-bold py-6 rounded-xl" disabled>
                 Betalen met iDEAL
               </Button>
               <p className="text-xs text-zinc-500 mt-3 text-center">

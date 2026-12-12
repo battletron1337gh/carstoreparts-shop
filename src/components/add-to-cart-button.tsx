@@ -61,7 +61,7 @@ export function AddToCartButton({ product }: AddToCartButtonProps) {
         className={`transition-all duration-300 ${
           added
             ? 'bg-green-600 hover:bg-green-600 text-white'
-            : 'bg-[#f97316] hover:bg-[#ea580c] text-black hover:scale-105'
+            : 'bg-[#c8102e] hover:bg-[#a00d24] text-black hover:scale-105'
         }`}
       >
         {added ? (

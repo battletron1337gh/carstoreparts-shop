@@ -107,12 +107,12 @@ export default function HomePage() {
         <div className="absolute inset-0 bg-gradient-to-b from-zinc-900 via-black to-black" />
         <div className="absolute inset-0 carbon-pattern opacity-30" />
         <Hero3D />
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-[#f97316]/10 rounded-full blur-[120px]" />
-        <div className="absolute bottom-0 right-0 w-[600px] h-[400px] bg-[#f97316]/5 rounded-full blur-[100px]" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-[#c8102e]/10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-0 right-0 w-[600px] h-[400px] bg-[#c8102e]/5 rounded-full blur-[100px]" />
 
         <div className="relative z-10 container mx-auto px-4 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#f97316]/30 bg-[#f97316]/10 text-[#f97316] text-sm font-medium mb-8">
-            <span className="w-2 h-2 rounded-full bg-[#f97316] animate-pulse" />
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#c8102e]/30 bg-[#c8102e]/10 text-[#c8102e] text-sm font-medium mb-8">
+            <span className="w-2 h-2 rounded-full bg-[#c8102e] animate-pulse" />
             Auto-onderdelen & banden
           </div>
 
@@ -121,7 +121,7 @@ export default function HomePage() {
             className="text-5xl md:text-7xl lg:text-8xl font-bold mb-6 tracking-tight perspective-1000"
           >
             <span className="hero-word inline-block">Vind</span>{' '}
-            <span className="hero-word inline-block text-[#f97316] text-glow">onderdelen</span>
+            <span className="hero-word inline-block text-[#c8102e] text-glow">onderdelen</span>
             <br />
             <span className="hero-word inline-block">voor jouw</span>{' '}
             <span className="hero-word inline-block">auto</span>
@@ -149,7 +149,7 @@ export default function HomePage() {
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-zinc-500 text-xs">
           <span>Scroll naar beneden</span>
           <div className="w-6 h-10 rounded-full border-2 border-zinc-700 flex justify-center pt-2">
-            <div className="w-1 h-2 bg-[#f97316] rounded-full animate-bounce" />
+            <div className="w-1 h-2 bg-[#c8102e] rounded-full animate-bounce" />
           </div>
         </div>
       </section>
@@ -158,7 +158,7 @@ export default function HomePage() {
       <section ref={sectionsRef} className="relative py-24 bg-zinc-950">
         <div className="container mx-auto px-4">
           <div className="reveal text-center mb-16">
-            <p className="text-[#f97316] text-sm font-semibold uppercase tracking-wider mb-3">Categorieën</p>
+            <p className="text-[#c8102e] text-sm font-semibold uppercase tracking-wider mb-3">Categorieën</p>
             <h2 className="text-3xl md:text-5xl font-bold mb-4">Alles voor je auto</h2>
             <p className="text-zinc-400 max-w-xl mx-auto">
               Van remmen tot ruitenwissers — blader door ons assortiment.
@@ -170,12 +170,12 @@ export default function HomePage() {
               <Link
                 key={cat.slug}
                 href={`/categorie/${cat.slug}`}
-                className="cat-card group relative p-6 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-[#f97316]/10 hover:border-[#f97316]/30 transition-all duration-300 hover:-translate-y-1"
+                className="cat-card group relative p-6 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-[#c8102e]/10 hover:border-[#c8102e]/30 transition-all duration-300 hover:-translate-y-1"
               >
                 <div className="text-4xl mb-4 group-hover:scale-110 transition-transform duration-300">{cat.icon}</div>
                 <h3 className="text-lg font-semibold text-white mb-1 flex items-center gap-2">
                   {cat.name}
-                  <ChevronRight className="w-4 h-4 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-[#f97316]" />
+                  <ChevronRight className="w-4 h-4 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-[#c8102e]" />
                 </h3>
                 <p className="text-sm text-zinc-500">Bekijk assortiment</p>
               </Link>
@@ -188,7 +188,7 @@ export default function HomePage() {
       <section className="relative py-24 bg-black">
         <div className="container mx-auto px-4">
           <div className="reveal text-center mb-16">
-            <p className="text-[#f97316] text-sm font-semibold uppercase tracking-wider mb-3">Waarom wij?</p>
+            <p className="text-[#c8102e] text-sm font-semibold uppercase tracking-wider mb-3">Waarom wij?</p>
             <h2 className="text-3xl md:text-5xl font-bold">De garage-ervaring, online</h2>
           </div>
 
@@ -196,10 +196,10 @@ export default function HomePage() {
             {features.map((feature, i) => (
               <div
                 key={i}
-                className="reveal p-6 rounded-2xl border border-white/10 bg-white/[0.02] hover:border-[#f97316]/30 transition-colors"
+                className="reveal p-6 rounded-2xl border border-white/10 bg-white/[0.02] hover:border-[#c8102e]/30 transition-colors"
               >
-                <div className="w-12 h-12 rounded-xl bg-[#f97316]/10 flex items-center justify-center mb-4">
-                  <feature.icon className="w-6 h-6 text-[#f97316]" />
+                <div className="w-12 h-12 rounded-xl bg-[#c8102e]/10 flex items-center justify-center mb-4">
+                  <feature.icon className="w-6 h-6 text-[#c8102e]" />
                 </div>
                 <h3 className="text-lg font-semibold mb-2">{feature.title}</h3>
                 <p className="text-sm text-zinc-400">{feature.desc}</p>
@@ -211,9 +211,9 @@ export default function HomePage() {
 
       {/* CTA */}
       <section className="relative py-24 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-[#f97316]/20 to-[#f97316]/5" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#c8102e]/20 to-[#c8102e]/5" />
         <div className="container mx-auto px-4 relative z-10">
-          <div className="reveal max-w-3xl mx-auto text-center p-12 rounded-3xl border border-[#f97316]/20 bg-black/50 backdrop-blur-sm">
+          <div className="reveal max-w-3xl mx-auto text-center p-12 rounded-3xl border border-[#c8102e]/20 bg-black/50 backdrop-blur-sm">
             <h2 className="text-3xl md:text-5xl font-bold mb-4">Klaar om te bestellen?</h2>
             <p className="text-zinc-400 mb-8">
               Vul je kenteken in en ontdek welke onderdelen passen bij jouw auto.
@@ -227,7 +227,7 @@ export default function HomePage() {
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-xl font-bold">
-              CarStore<span className="text-[#f97316]">Parts</span>
+              CarStore<span className="text-[#c8102e]">Parts</span>
             </p>
             <p className="text-sm text-zinc-500">
               © {new Date().getFullYear()} CarStore Parts — onderdeel van CarStore Cuijk

@@ -33,7 +33,7 @@ export default function AdminOrdersPage() {
       <header className="border-b border-white/10 bg-zinc-900/50">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/admin" className="text-xl font-bold tracking-tight">
-            CarStore<span className="text-[#f97316]">Parts</span> Admin
+            CarStore<span className="text-[#c8102e]">Parts</span> Admin
           </Link>
           <nav className="flex items-center gap-4">
             <Link href="/admin" className="text-sm text-zinc-400 hover:text-white">Dashboard</Link>

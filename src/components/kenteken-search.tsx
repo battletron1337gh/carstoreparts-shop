@@ -61,16 +61,16 @@ export function KentekenSearch({ variant = 'compact' }: KentekenSearchProps) {
       <form
         onSubmit={handleSearch}
         className={`relative flex items-center gap-2 p-2 rounded-2xl border border-white/15 bg-white/5 backdrop-blur-sm shadow-2xl shadow-black/40 ${
-          isHero ? 'ring-1 ring-[#f97316]/20' : ''
+          isHero ? 'ring-1 ring-[#c8102e]/20' : ''
         }`}
       >
         <div className="relative flex-1">
-          <Car className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#f97316]" />
+          <Car className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#c8102e]" />
           <Input
             placeholder="AB-123-CD"
             value={plate}
             onChange={(e) => setPlate(e.target.value.toUpperCase())}
-            className={`pl-12 pr-4 border-0 bg-transparent text-white placeholder:text-zinc-500 focus-visible:ring-0 focus-visible:ring-offset-0 uppercase font-bold tracking-widest ${
+            className={`pl-12 pr-4 border-0 bg-zinc-900/50 text-white placeholder:text-zinc-400 focus-visible:ring-2 focus-visible:ring-[#c8102e]/50 focus-visible:ring-offset-0 uppercase font-bold tracking-widest caret-[#c8102e] ${
               isHero ? 'text-xl py-6' : 'text-base py-5'
             }`}
             maxLength={10}
@@ -79,7 +79,7 @@ export function KentekenSearch({ variant = 'compact' }: KentekenSearchProps) {
         <Button
           type="submit"
           disabled={loading}
-          className={`bg-[#f97316] hover:bg-[#ea580c] text-black font-bold transition-all hover:scale-105 ${
+          className={`bg-[#c8102e] hover:bg-[#a00d24] text-black font-bold transition-all hover:scale-105 ${
             isHero ? 'px-8 py-6 text-lg rounded-xl' : 'px-6 py-5 rounded-xl'
           }`}
         >
@@ -104,10 +104,10 @@ export function KentekenSearch({ variant = 'compact' }: KentekenSearchProps) {
       )}
 
       {vehicle && (
-        <div className="mt-4 bg-zinc-900/80 border border-[#f97316]/30 rounded-xl p-5 text-left">
+        <div className="mt-4 bg-zinc-900/90 border border-[#c8102e]/30 rounded-xl p-5 text-left shadow-lg shadow-black/40">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-lg bg-[#f97316]/10 flex items-center justify-center">
-              <Car className="w-5 h-5 text-[#f97316]" />
+            <div className="w-10 h-10 rounded-lg bg-[#c8102e]/10 flex items-center justify-center">
+              <Car className="w-5 h-5 text-[#c8102e]" />
             </div>
             <div>
               <p className="text-xs text-zinc-500 uppercase tracking-wider">Gevonden voertuig</p>

@@ -14,17 +14,17 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <Link
       href={`/product/${product.id}`}
-      className="group relative rounded-2xl border border-white/10 bg-white/[0.03] overflow-hidden hover:border-[#f97316]/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#f97316]/5 flex flex-col"
+      className="group relative rounded-2xl border border-white/10 bg-white/[0.03] overflow-hidden hover:border-[#c8102e]/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#c8102e]/5 flex flex-col"
     >
       <div className="aspect-square bg-gradient-to-br from-zinc-800 to-zinc-900 flex items-center justify-center relative overflow-hidden">
-        <div className="absolute inset-0 bg-[#f97316]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-        <Package className="w-14 h-14 text-zinc-600 group-hover:text-[#f97316] group-hover:scale-110 transition-all duration-300" />
+        <div className="absolute inset-0 bg-[#c8102e]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        <Package className="w-14 h-14 text-zinc-600 group-hover:text-[#c8102e] group-hover:scale-110 transition-all duration-300" />
       </div>
       <div className="p-5 flex flex-col flex-1">
-        <p className="text-xs text-[#f97316] font-medium mb-1 uppercase tracking-wider">
+        <p className="text-xs text-[#c8102e] font-medium mb-1 uppercase tracking-wider">
           {product.brand || 'Merkloos'}
         </p>
-        <h3 className="font-semibold text-white mb-2 line-clamp-2 flex-1 group-hover:text-[#f97316] transition-colors">
+        <h3 className="font-semibold text-white mb-2 line-clamp-2 flex-1 group-hover:text-[#c8102e] transition-colors">
           {product.title}
         </h3>
         <p className="text-sm text-zinc-500 mb-3 font-mono">{product.sku}</p>

@@ -21,7 +21,7 @@ export default function CartPage() {
             <p className="text-xl mb-4">Je winkelwagen is nog leeg.</p>
             <Link
               href="/"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-[#f97316] text-black rounded-xl font-semibold hover:bg-[#ea580c] transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[#c8102e] text-black rounded-xl font-semibold hover:bg-[#a00d24] transition-colors"
             >
               Ga naar de shop
             </Link>
@@ -43,7 +43,7 @@ export default function CartPage() {
                     <div className="flex-1 min-w-0">
                       <h3 className="font-semibold text-white truncate">{item.title}</h3>
                       <p className="text-sm text-zinc-500 font-mono">{item.sku}</p>
-                      <p className="text-sm font-medium text-[#f97316] mt-1">
+                      <p className="text-sm font-medium text-[#c8102e] mt-1">
                         € {priceIncl.toFixed(2)} per stuk
                       </p>
                       <div className="flex items-center gap-3 mt-3">
@@ -99,7 +99,7 @@ export default function CartPage() {
                 </div>
               </div>
               <Link href="/checkout">
-                <Button className="w-full mt-6 bg-[#f97316] hover:bg-[#ea580c] text-black font-bold py-6 rounded-xl">
+                <Button className="w-full mt-6 bg-[#c8102e] hover:bg-[#a00d24] text-black font-bold py-6 rounded-xl">
                   Ga verder naar checkout
                 </Button>
               </Link>

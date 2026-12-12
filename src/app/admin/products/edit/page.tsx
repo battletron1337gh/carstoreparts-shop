@@ -145,12 +145,12 @@ function EditProductForm() {
       </div>
 
       <label className="flex items-center gap-2 text-zinc-300">
-        <input type="checkbox" name="is_active" defaultChecked={product.is_active} className="w-4 h-4 accent-[#f97316]" />
+        <input type="checkbox" name="is_active" defaultChecked={product.is_active} className="w-4 h-4 accent-[#c8102e]" />
         <span className="text-sm">Actief</span>
       </label>
 
       <div className="flex gap-4 pt-4">
-        <Button type="submit" disabled={saving} className="bg-[#f97316] hover:bg-[#ea580c] text-black">
+        <Button type="submit" disabled={saving} className="bg-[#c8102e] hover:bg-[#a00d24] text-black">
           {saving ? 'Opslaan...' : 'Wijzigingen opslaan'}
         </Button>
         <Link href="/admin/products">
@@ -170,7 +170,7 @@ export default function EditProductPage() {
       <header className="border-b border-white/10 bg-zinc-900/50">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/admin" className="text-xl font-bold tracking-tight">
-            CarStore<span className="text-[#f97316]">Parts</span> Admin
+            CarStore<span className="text-[#c8102e]">Parts</span> Admin
           </Link>
         </div>
       </header>

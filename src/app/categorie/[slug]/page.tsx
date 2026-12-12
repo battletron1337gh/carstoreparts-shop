@@ -36,7 +36,7 @@ export default async function CategoryPage({ params }: Props) {
         <nav className="flex items-center gap-2 text-sm text-zinc-500 mb-6">
           <Link href="/" className="hover:text-white transition-colors">Home</Link>
           <ChevronRight className="w-4 h-4" />
-          <span className="text-[#f97316]">{category.name}</span>
+          <span className="text-[#c8102e]">{category.name}</span>
         </nav>
 
         <div className="flex flex-wrap gap-2 mb-10">
@@ -46,8 +46,8 @@ export default async function CategoryPage({ params }: Props) {
               href={`/categorie/${cat.slug}`}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
                 cat.slug === slug
-                  ? 'bg-[#f97316] text-black'
-                  : 'bg-white/5 text-zinc-400 border border-white/10 hover:border-[#f97316]/30 hover:text-white'
+                  ? 'bg-[#c8102e] text-black'
+                  : 'bg-white/5 text-zinc-400 border border-white/10 hover:border-[#c8102e]/30 hover:text-white'
               }`}
             >
               {cat.name}

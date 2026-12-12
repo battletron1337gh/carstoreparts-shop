@@ -38,13 +38,13 @@ function FloatingShape() {
       {/* Outer wireframe ring */}
       <mesh ref={torusRef}>
         <torusGeometry args={[3.2, 0.03, 16, 100]} />
-        <meshBasicMaterial color="#f97316" transparent opacity={0.4} />
+        <meshBasicMaterial color="#c8102e" transparent opacity={0.4} />
       </mesh>
 
       {/* Inner solid ring */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[2.2, 0.08, 16, 80]} />
-        <meshStandardMaterial color="#f97316" emissive="#f97316" emissiveIntensity={0.3} metalness={0.8} roughness={0.2} />
+        <meshStandardMaterial color="#c8102e" emissive="#c8102e" emissiveIntensity={0.3} metalness={0.8} roughness={0.2} />
       </mesh>
 
       {/* Floating particles */}
@@ -61,7 +61,7 @@ function FloatingShape() {
       {/* Ambient glow sphere */}
       <mesh>
         <sphereGeometry args={[2.5, 32, 32]} />
-        <meshBasicMaterial color="#f97316" transparent opacity={0.03} />
+        <meshBasicMaterial color="#c8102e" transparent opacity={0.03} />
       </mesh>
     </group>
   );
@@ -76,7 +76,7 @@ export function Hero3D() {
         gl={{ antialias: true, alpha: true }}
       >
         <ambientLight intensity={0.3} />
-        <pointLight position={[10, 10, 10]} intensity={1} color="#f97316" />
+        <pointLight position={[10, 10, 10]} intensity={1} color="#c8102e" />
         <pointLight position={[-10, -10, -5]} intensity={0.5} color="#3b82f6" />
         <FloatingShape />
       </Canvas>

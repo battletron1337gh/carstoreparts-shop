@@ -45,7 +45,7 @@ export default async function ProductPage({ params }: Props) {
           </div>
 
           <div>
-            <p className="text-sm text-[#f97316] font-medium uppercase tracking-wider mb-2">
+            <p className="text-sm text-[#c8102e] font-medium uppercase tracking-wider mb-2">
               {product.brand || 'Merkloos'}
             </p>
             <h1 className="text-3xl md:text-4xl font-bold mb-4">{product.title}</h1>

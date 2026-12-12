@@ -52,7 +52,7 @@ export default function AdminProductsPage() {
       <header className="border-b border-white/10 bg-zinc-900/50">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/admin" className="text-xl font-bold tracking-tight">
-            CarStore<span className="text-[#f97316]">Parts</span> Admin
+            CarStore<span className="text-[#c8102e]">Parts</span> Admin
           </Link>
           <nav className="flex items-center gap-4">
             <Link href="/admin" className="text-sm text-zinc-400 hover:text-white">Dashboard</Link>
@@ -65,7 +65,7 @@ export default function AdminProductsPage() {
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-2xl font-bold">Producten</h1>
           <Link href="/admin/products/nieuw">
-            <Button className="bg-[#f97316] hover:bg-[#ea580c] text-black">
+            <Button className="bg-[#c8102e] hover:bg-[#a00d24] text-black">
               <Plus className="w-4 h-4 mr-2" /> Nieuw product
             </Button>
           </Link>
@@ -76,7 +76,7 @@ export default function AdminProductsPage() {
         ) : products.length === 0 ? (
           <div className="border border-white/10 rounded-2xl p-8 text-center text-zinc-500 bg-white/[0.02]">
             <p>Nog geen producten.</p>
-            <Link href="/admin/products/nieuw" className="text-[#f97316] hover:underline mt-2 inline-block">
+            <Link href="/admin/products/nieuw" className="text-[#c8102e] hover:underline mt-2 inline-block">
               Voeg het eerste product toe
             </Link>
           </div>
@@ -109,7 +109,7 @@ export default function AdminProductsPage() {
                     </td>
                     <td className="p-4">
                       <div className="flex items-center gap-3">
-                        <Link href={`/admin/products/edit?id=${product.id}`} className="text-[#f97316] hover:text-[#ea580c]">
+                        <Link href={`/admin/products/edit?id=${product.id}`} className="text-[#c8102e] hover:text-[#a00d24]">
                           <Pencil className="w-4 h-4" />
                         </Link>
                         <button onClick={() => deleteProduct(product.id)} className="text-red-400 hover:text-red-300">
