@@ -1,20 +1,22 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { lookupRdwVehicle, normalizeKenteken, RdwVehicle } from '@/lib/rdw';
+import { normalizeKenteken } from '@/lib/rdw';
 import { Search, Car, Wrench } from 'lucide-react';
 import { gsap } from 'gsap';
 
 interface KentekenSearchProps {
   variant?: 'hero' | 'compact';
+  onVehicleFound?: (vehicle: any) => void;
 }
 
-export function KentekenSearch({ variant = 'compact' }: KentekenSearchProps) {
+export function KentekenSearch({ variant = 'compact', onVehicleFound }: KentekenSearchProps) {
+  const router = useRouter();
   const [plate, setPlate] = useState('');
   const [loading, setLoading] = useState(false);
-  const [vehicle, setVehicle] = useState<RdwVehicle | null>(null);
   const [error, setError] = useState<string | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -31,7 +33,6 @@ export function KentekenSearch({ variant = 'compact' }: KentekenSearchProps) {
   async function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setVehicle(null);
 
     const normalized = normalizeKenteken(plate);
     if (normalized.length < 4) {
@@ -41,11 +42,29 @@ export function KentekenSearch({ variant = 'compact' }: KentekenSearchProps) {
 
     setLoading(true);
     try {
-      const result = await lookupRdwVehicle(plate);
-      if (!result) {
-        setError('Geen voertuig gevonden voor dit kenteken');
+      const res = await fetch('/api/vehicle/lookup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ licensePlate: normalized }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        setError(data.error || 'Kenteken lookup mislukt.');
+        return;
+      }
+
+      if (onVehicleFound) {
+        onVehicleFound(data.vehicle);
       } else {
-        setVehicle(result);
+        const params = new URLSearchParams({
+          brand: data.vehicle.brand || '',
+          model: data.vehicle.model || '',
+          year: String(data.vehicle.year || ''),
+          fuel: data.vehicle.fuelType || '',
+        });
+        router.push(`/voertuig/${normalized}?${params.toString()}`);
       }
     } catch (err) {
       setError('Kenteken lookup mislukt. Probeer het later opnieuw.');
@@ -79,7 +98,7 @@ export function KentekenSearch({ variant = 'compact' }: KentekenSearchProps) {
         <Button
           type="submit"
           disabled={loading}
-          className={`bg-[#c8102e] hover:bg-[#a00d24] text-black font-bold transition-all hover:scale-105 ${
+          className={`bg-[#c8102e] hover:bg-[#a00d24] text-white font-bold transition-all hover:scale-105 ${
             isHero ? 'px-8 py-6 text-lg rounded-xl' : 'px-6 py-5 rounded-xl'
           }`}
         >
@@ -101,40 +120,6 @@ export function KentekenSearch({ variant = 'compact' }: KentekenSearchProps) {
         <p className="mt-3 text-sm text-red-400 bg-red-950/50 border border-red-900/50 rounded-lg px-4 py-2">
           {error}
         </p>
-      )}
-
-      {vehicle && (
-        <div className="mt-4 bg-zinc-900/90 border border-[#c8102e]/30 rounded-xl p-5 text-left shadow-lg shadow-black/40">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-lg bg-[#c8102e]/10 flex items-center justify-center">
-              <Car className="w-5 h-5 text-[#c8102e]" />
-            </div>
-            <div>
-              <p className="text-xs text-zinc-500 uppercase tracking-wider">Gevonden voertuig</p>
-              <p className="text-lg font-bold text-white">
-                {vehicle.brand} {vehicle.model}
-              </p>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
-            <div className="bg-black/40 rounded-lg p-3">
-              <p className="text-zinc-500 text-xs">Bouwjaar</p>
-              <p className="font-semibold text-white">{vehicle.year}</p>
-            </div>
-            <div className="bg-black/40 rounded-lg p-3">
-              <p className="text-zinc-500 text-xs">Brandstof</p>
-              <p className="font-semibold text-white capitalize">{vehicle.fuelType}</p>
-            </div>
-            <div className="bg-black/40 rounded-lg p-3">
-              <p className="text-zinc-500 text-xs">Motor</p>
-              <p className="font-semibold text-white">{vehicle.engineCapacity ? `${vehicle.engineCapacity} cc` : '-'}</p>
-            </div>
-            <div className="bg-black/40 rounded-lg p-3">
-              <p className="text-zinc-500 text-xs">Type</p>
-              <p className="font-semibold text-white">{vehicle.vehicleType || '-'}</p>
-            </div>
-          </div>
-        </div>
       )}
     </div>
   );
