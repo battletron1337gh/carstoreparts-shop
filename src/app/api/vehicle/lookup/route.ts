@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { lookupRdwVehicle, normalizeKenteken } from '@/lib/rdw';
 import { createClient } from '@/lib/supabase/server';
+import { resolveVehicle } from '@/lib/plan-parts';
 
 export async function POST(request: NextRequest) {
   const startTime = Date.now();
@@ -89,6 +90,32 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Resolve K-Type via plan.parts
+    let ktype: string | null = null;
+    let planPartsSource = false;
+    try {
+      const resolved = await resolveVehicle(
+        vehicle?.brand || '',
+        vehicle?.model || '',
+        vehicle?.year,
+        vehicle?.enginePowerKw,
+        vehicle?.engineCapacity,
+        vehicle?.fuelType
+      );
+      if (resolved.ktype) {
+        ktype = resolved.ktype;
+        planPartsSource = true;
+        if (vehicle && supabase) {
+          await supabase
+            .from('vehicles')
+            .update({ k_type: ktype, updated_at: new Date().toISOString() })
+            .eq('license_plate', normalized);
+        }
+      }
+    } catch (err) {
+      console.error('plan.parts resolve error:', err);
+    }
+
     const responseTime = Date.now() - startTime;
 
     // Log query
@@ -113,6 +140,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       source: cached ? 'cache' : 'rdw',
+      ktype,
+      planPartsResolved: planPartsSource,
       vehicle: {
         licensePlate: vehicle.licensePlate,
         brand: vehicle.brand,

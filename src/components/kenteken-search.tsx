@@ -64,6 +64,9 @@ export function KentekenSearch({ variant = 'compact', onVehicleFound }: Kenteken
           year: String(data.vehicle.year || ''),
           fuel: data.vehicle.fuelType || '',
         });
+        if (data.ktype) {
+          params.set('ktype', data.ktype);
+        }
         router.push(`/voertuig/${normalized}?${params.toString()}`);
       }
     } catch (err) {

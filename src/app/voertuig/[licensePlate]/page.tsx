@@ -5,6 +5,7 @@ import { ProductCard } from '@/components/product-card';
 import { getCategories, getProducts } from '@/lib/data/products';
 import { createClient } from '@/lib/supabase/server';
 import { normalizeKenteken } from '@/lib/rdw';
+import { resolveVehicle, getCatalogArticles, PlanPartsArticle } from '@/lib/plan-parts';
 import { ProductWithDetails } from '@/types/database';
 import { Car, AlertTriangle, CheckCircle2, HelpCircle, ChevronRight, Wrench } from 'lucide-react';
 
@@ -24,9 +25,10 @@ async function getVehicleFromParams(
   const model = typeof searchParams.model === 'string' ? searchParams.model : '';
   const year = typeof searchParams.year === 'string' ? parseInt(searchParams.year, 10) || 0 : 0;
   const fuelType = typeof searchParams.fuel === 'string' ? searchParams.fuel : '';
+  const ktypeFromQuery = typeof searchParams.ktype === 'string' ? searchParams.ktype : '';
 
   if (brand && model && year) {
-    return { licensePlate: normalized, brand, model, year, fuelType };
+    return { licensePlate: normalized, brand, model, year, fuelType, ktype: ktypeFromQuery };
   }
 
   // Fallback: fetch from cache or API
@@ -45,6 +47,7 @@ async function getVehicleFromParams(
         model: data.vehicle.model,
         year: data.vehicle.year,
         fuelType: data.vehicle.fuelType,
+        ktype: data.ktype || '',
       };
     }
   } catch (err) {
@@ -65,6 +68,34 @@ export default async function VehiclePartsPage({ params, searchParams }: Props) 
 
   const supabase = createClient();
   const categories = await getCategories();
+
+  // Resolve K-Type via plan.parts if not provided
+  let ktype = vehicle.ktype;
+  if (!ktype) {
+    try {
+      const resolved = await resolveVehicle(
+        vehicle.brand,
+        vehicle.model,
+        vehicle.year,
+        undefined,
+        undefined,
+        vehicle.fuelType
+      );
+      ktype = resolved.ktype || '';
+    } catch (err) {
+      console.error('plan.parts resolve error:', err);
+    }
+  }
+
+  // Fetch aftermarket articles from plan.parts if K-Type is known
+  let aftermarketArticles: PlanPartsArticle[] = [];
+  if (ktype) {
+    try {
+      aftermarketArticles = await getCatalogArticles({ ktype, limit: 50 });
+    } catch (err) {
+      console.error('plan.parts catalog articles error:', err);
+    }
+  }
 
   // Find matching products by compatibility
   let dbQuery = supabase
@@ -214,6 +245,11 @@ export default async function VehiclePartsPage({ params, searchParams }: Props) 
                   <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10 font-mono">
                     {vehicle.licensePlate}
                   </span>
+                  {ktype && (
+                    <span className="px-3 py-1 rounded-full bg-[#c8102e]/10 border border-[#c8102e]/30 text-[#c8102e] font-mono">
+                      K-Type: {ktype}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -227,7 +263,7 @@ export default async function VehiclePartsPage({ params, searchParams }: Props) 
         </section>
 
         {/* Results */}
-        {products.length === 0 ? (
+        {products.length === 0 && aftermarketArticles.length === 0 ? (
           <div className="border border-white/10 rounded-2xl p-12 text-center bg-white/[0.02]">
             <Wrench className="w-12 h-12 text-zinc-600 mx-auto mb-4" />
             <h2 className="text-xl font-semibold mb-2">Geen onderdelen gevonden</h2>
@@ -250,7 +286,8 @@ export default async function VehiclePartsPage({ params, searchParams }: Props) 
           <div className="space-y-10">
             <div className="flex items-center justify-between">
               <p className="text-zinc-400">
-                {products.length} mogelijke onderdeel{products.length === 1 ? '' : 'en'} gevonden
+                {products.length} eigen onderdeel{products.length === 1 ? '' : 'en'} gevonden
+                {aftermarketArticles.length > 0 && ` · ${aftermarketArticles.length} aftermarket onderdelen`}
               </p>
             </div>
 
@@ -283,6 +320,56 @@ export default async function VehiclePartsPage({ params, searchParams }: Props) 
                 </div>
               </section>
             ))}
+
+            {/* Aftermarket results from plan.parts */}
+            {aftermarketArticles.length > 0 && (
+              <section className="pt-6 border-t border-white/10">
+                <div className="flex items-center gap-3 mb-4">
+                  <h2 className="text-xl font-bold">Aftermarket alternatieven</h2>
+                  <span className="text-sm text-zinc-500">{aftermarketArticles.length} producten via plan.parts</span>
+                  <span className="text-xs px-2 py-1 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                    Controleer zelf of het past
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                  {aftermarketArticles.map((article) => (
+                    <div
+                      key={article.art_id}
+                      className="relative group rounded-2xl border border-white/10 bg-white/[0.02] p-4 hover:border-[#c8102e]/30 transition-colors"
+                    >
+                      <div className="aspect-square rounded-xl bg-zinc-900/50 mb-4 flex items-center justify-center overflow-hidden">
+                        {article.images && article.images.length > 0 ? (
+                          <img
+                            src={article.images[0]}
+                            alt={article.name}
+                            className="w-full h-full object-contain p-4"
+                          />
+                        ) : (
+                          <Wrench className="w-12 h-12 text-zinc-700" />
+                        )}
+                      </div>
+                      <p className="text-xs text-zinc-500 uppercase tracking-wider mb-1">{article.brand}</p>
+                      <h3 className="font-semibold text-white mb-1 line-clamp-2">{article.name}</h3>
+                      <p className="text-sm text-zinc-400 font-mono mb-3">{article.number}</p>
+                      {article.oem_numbers && article.oem_numbers.length > 0 && (
+                        <div className="mb-3">
+                          <p className="text-xs text-zinc-500 mb-1">OEM-nummers:</p>
+                          <p className="text-xs text-zinc-400 font-mono line-clamp-1">
+                            {article.oem_numbers.slice(0, 3).join(', ')}
+                          </p>
+                        </div>
+                      )}
+                      <button
+                        disabled
+                        className="w-full py-2 rounded-lg bg-white/5 border border-white/10 text-zinc-500 text-sm cursor-not-allowed"
+                      >
+                        Alleen ter referentie
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
         )}
       </main>

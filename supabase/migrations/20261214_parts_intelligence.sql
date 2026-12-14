@@ -162,9 +162,14 @@ CREATE POLICY "api_usage_log_insert_public" ON api_usage_log FOR INSERT WITH CHE
 CREATE POLICY "vehicle_queries_insert_public" ON vehicle_queries FOR INSERT WITH CHECK (true);
 
 -- Trigger: update updated_at
-CREATE TRIGGER IF NOT EXISTS update_vehicles_updated_at BEFORE UPDATE ON vehicles
+DROP TRIGGER IF EXISTS update_vehicles_updated_at ON vehicles;
+CREATE TRIGGER update_vehicles_updated_at BEFORE UPDATE ON vehicles
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-CREATE TRIGGER IF NOT EXISTS update_api_cache_updated_at BEFORE UPDATE ON api_cache
+
+DROP TRIGGER IF EXISTS update_api_cache_updated_at ON api_cache;
+CREATE TRIGGER update_api_cache_updated_at BEFORE UPDATE ON api_cache
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-CREATE TRIGGER IF NOT EXISTS update_product_vehicle_matches_updated_at BEFORE UPDATE ON product_vehicle_matches
+
+DROP TRIGGER IF EXISTS update_product_vehicle_matches_updated_at ON product_vehicle_matches;
+CREATE TRIGGER update_product_vehicle_matches_updated_at BEFORE UPDATE ON product_vehicle_matches
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { getCatalogArticles, PlanPartsArticle } from '@/lib/plan-parts';
 
 export async function POST(request: NextRequest) {
   try {
@@ -61,6 +62,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Fetch aftermarket articles from plan.parts if ktype is known
+    let aftermarketArticles: PlanPartsArticle[] = [];
+    if (body.ktype) {
+      try {
+        aftermarketArticles = await getCatalogArticles({ ktype: body.ktype, limit: 50 });
+      } catch (err) {
+        console.error('plan.parts catalog articles error:', err);
+      }
+    }
+
     // Filter unique products and map confidence
     const productMap = new Map();
     (compatibilities || []).forEach((compat: any) => {
@@ -104,8 +115,21 @@ export async function POST(request: NextRequest) {
         model,
         year,
         fuelType: fuelType || null,
+        ktype: body.ktype || null,
       },
       products,
+      aftermarket: aftermarketArticles.map((article) => ({
+        id: `pp_${article.art_id}`,
+        title: article.name,
+        brand: article.brand,
+        supplier: article.supplier,
+        number: article.number,
+        oemNumbers: article.oem_numbers || [],
+        images: article.images || [],
+        criteria: article.criteria || {},
+        source: 'plan.parts',
+        confidence: 'likely',
+      })),
     });
   } catch (error) {
     console.error('Parts search route error:', error);
