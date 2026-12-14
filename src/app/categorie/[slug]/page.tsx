@@ -1,14 +1,14 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getCategoryBySlug, getCategories, getProducts } from '@/lib/data/products';
-import { sampleCategories } from '@/lib/data/categories';
 import { Header } from '@/components/header';
 import { ProductCard } from '@/components/product-card';
 import { DeliveryInfo } from '@/components/delivery-info';
 import { ChevronRight, SlidersHorizontal, X } from 'lucide-react';
 
 export async function generateStaticParams() {
-  return sampleCategories.map((c) => ({ slug: c.slug }));
+  const categories = await getCategories();
+  return categories.map((c) => ({ slug: c.slug }));
 }
 
 interface Props {
@@ -27,8 +27,6 @@ export default async function CategoryPage({ params }: Props) {
     getCategories(),
     getProducts({ categoryId: category.id }),
   ]);
-
-  const displayCategories = categories.length > 0 ? categories : sampleCategories;
 
   return (
     <div className="min-h-screen flex flex-col bg-black text-white">
@@ -57,7 +55,7 @@ export default async function CategoryPage({ params }: Props) {
               <ChevronRight className="w-4 h-4 transition-transform group-open:rotate-90" />
             </summary>
             <div className="mt-2 p-4 rounded-xl border border-white/10 bg-white/[0.02] space-y-2">
-              {displayCategories.map((cat) => (
+              {categories.map((cat) => (
                 <Link
                   key={cat.id}
                   href={`/categorie/${cat.slug}`}
@@ -82,7 +80,7 @@ export default async function CategoryPage({ params }: Props) {
                 <SlidersHorizontal className="w-4 h-4" /> Categorieën
               </h2>
               <div className="space-y-1">
-                {displayCategories.map((cat) => (
+                {categories.map((cat) => (
                   <Link
                     key={cat.id}
                     href={`/categorie/${cat.slug}`}
