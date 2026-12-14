@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { KentekenSearch } from '@/components/kenteken-search';
+import { SearchBar } from '@/components/search-bar';
 import { Header } from '@/components/header';
 import { Hero3D } from '@/components/hero-3d';
 import { useLanguage } from '@/lib/language-context';
@@ -138,6 +139,10 @@ export default function HomeContent({ categories }: HomeContentProps) {
 
           <KentekenSearch variant="hero" />
 
+          <div className="mt-8 max-w-xl mx-auto">
+            <SearchBar variant="hero" />
+          </div>
+
           <div className="mt-12 flex flex-wrap items-center justify-center gap-6 text-sm text-zinc-500">
             <span className="flex items-center gap-2">
               <Star className="w-4 h-4 text-[#fbbf24]" /> {t('hero.reviews')}
@@ -217,6 +222,9 @@ export default function HomeContent({ categories }: HomeContentProps) {
               {t('cta.subtitle')}
             </p>
             <KentekenSearch variant="compact" />
+            <div className="mt-4 max-w-lg mx-auto">
+              <SearchBar variant="compact" />
+            </div>
           </div>
         </div>
       </section>

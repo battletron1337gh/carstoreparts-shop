@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ShoppingCart, Menu, X } from 'lucide-react';
+import { ShoppingCart, Menu, X, Search } from 'lucide-react';
 import { useCart } from '@/lib/cart-context';
 import { useLanguage } from '@/lib/language-context';
 import { useState } from 'react';
@@ -43,6 +43,13 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-3">
+          <Link
+            href="/zoeken"
+            className="p-2 text-zinc-300 hover:text-white transition-colors"
+            aria-label="Zoeken"
+          >
+            <Search className="w-5 h-5" />
+          </Link>
           <div className="hidden sm:flex items-center gap-2">
             <LanguageSwitcher />
             <ThemeToggle />

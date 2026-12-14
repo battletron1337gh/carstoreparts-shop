@@ -19,7 +19,15 @@ export function ProductCard({ product }: ProductCardProps) {
     >
       <div className="aspect-square bg-gradient-to-br from-zinc-800 to-zinc-900 flex items-center justify-center relative overflow-hidden">
         <div className="absolute inset-0 bg-[#c8102e]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-        <Package className="w-14 h-14 text-zinc-600 group-hover:text-[#c8102e] group-hover:scale-110 transition-all duration-300" />
+        {product.image_url ? (
+          <img
+            src={product.image_url}
+            alt={product.title}
+            className="w-full h-full object-contain p-4 group-hover:scale-105 transition-transform duration-300"
+          />
+        ) : (
+          <Package className="w-14 h-14 text-zinc-600 group-hover:text-[#c8102e] group-hover:scale-110 transition-all duration-300" />
+        )}
       </div>
       <div className="p-5 flex flex-col flex-1">
         <p className="text-xs text-[#c8102e] font-medium mb-1 uppercase tracking-wider">

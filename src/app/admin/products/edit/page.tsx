@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { createClient } from '@/lib/supabase/client';
 import { Category, Product } from '@/types/database';
+import { ImageUpload } from '@/components/admin/image-upload';
 import { ArrowLeft } from 'lucide-react';
 
 function EditProductForm() {
@@ -16,6 +17,7 @@ function EditProductForm() {
   const supabase = createClient();
   const [product, setProduct] = useState<Product | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -30,6 +32,7 @@ function EditProductForm() {
         supabase.from('categories').select('*').order('sort_order'),
       ]);
       setProduct(productData as Product);
+      setImageUrl((productData as Product).image_url || null);
       setCategories((categoriesData || []) as Category[]);
       setLoading(false);
     }
@@ -53,6 +56,7 @@ function EditProductForm() {
       stock_quantity: parseInt(form.get('stock_quantity') as string) || 0,
       brand: form.get('brand') as string,
       supplier: form.get('supplier') as string,
+      image_url: form.get('image_url') as string || null,
       is_active: form.get('is_active') === 'on',
     };
 
@@ -142,6 +146,15 @@ function EditProductForm() {
           <label className="block text-sm font-medium mb-1 text-zinc-300">Leverancier</label>
           <Input name="supplier" defaultValue={product.supplier || ''} className="bg-white/5 border-white/10 text-white" />
         </div>
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium mb-2 text-zinc-300">Productafbeelding</label>
+        <ImageUpload
+          value={imageUrl}
+          onChange={(url) => setImageUrl(url)}
+        />
+        <input type="hidden" name="image_url" value={imageUrl || ''} />
       </div>
 
       <label className="flex items-center gap-2 text-zinc-300">

@@ -7,12 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { createClient } from '@/lib/supabase/client';
 import { Category } from '@/types/database';
+import { ImageUpload } from '@/components/admin/image-upload';
 import { ArrowLeft } from 'lucide-react';
 
 export default function NewProductPage() {
   const router = useRouter();
   const supabase = createClient();
   const [categories, setCategories] = useState<Category[]>([]);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -39,6 +41,7 @@ export default function NewProductPage() {
       stock_quantity: parseInt(form.get('stock_quantity') as string) || 0,
       brand: form.get('brand') as string,
       supplier: form.get('supplier') as string,
+      image_url: form.get('image_url') as string || null,
       is_active: form.get('is_active') === 'on',
     };
 
@@ -127,6 +130,15 @@ export default function NewProductPage() {
               <label className="block text-sm font-medium mb-1 text-zinc-300">Leverancier</label>
               <Input name="supplier" placeholder="Bijv. AutoParts BV" className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600" />
             </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-2 text-zinc-300">Productafbeelding</label>
+            <ImageUpload
+              value={imageUrl}
+              onChange={(url) => setImageUrl(url)}
+            />
+            <input type="hidden" name="image_url" value={imageUrl || ''} />
           </div>
 
           <label className="flex items-center gap-2 text-zinc-300">

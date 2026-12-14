@@ -51,7 +51,15 @@ export default async function ProductPage({ params }: Props) {
           {/* Product image */}
           <div className="bg-gradient-to-br from-zinc-900 to-black rounded-3xl aspect-square flex items-center justify-center border border-white/10 relative overflow-hidden">
             <div className="absolute inset-0 bg-pattern opacity-50" />
-            <Package className="w-24 h-24 md:w-32 md:h-32 text-zinc-700 relative z-10" />
+            {product.image_url ? (
+              <img
+                src={product.image_url}
+                alt={product.title}
+                className="w-full h-full object-contain p-8 relative z-10"
+              />
+            ) : (
+              <Package className="w-24 h-24 md:w-32 md:h-32 text-zinc-700 relative z-10" />
+            )}
           </div>
 
           {/* Product info */}

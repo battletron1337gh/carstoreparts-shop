@@ -34,6 +34,7 @@ export interface Product {
   brand: string | null;
   supplier: string | null;
   supplier_article_number: string | null;
+  image_url: string | null;
   is_active: boolean;
 }
 
