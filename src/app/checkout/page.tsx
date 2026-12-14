@@ -1,14 +1,100 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Header } from '@/components/header';
 import { useCart } from '@/lib/cart-context';
-import { Package, Truck, CreditCard } from 'lucide-react';
+import { Package, Truck, CreditCard, Loader2 } from 'lucide-react';
 
 export default function CheckoutPage() {
-  const { items, getSubtotal, getVatAmount, getTotal } = useCart();
+  const router = useRouter();
+  const { items, getSubtotal, getVatAmount, getTotal, clearCart } = useCart();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    address: '',
+    postalCode: '',
+    city: '',
+    company: '',
+    vatNumber: '',
+  });
+
+  const total = getTotal();
+
+  function updateField(field: string, value: string) {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+
+    if (!formData.firstName || !formData.lastName || !formData.email || !formData.address || !formData.postalCode || !formData.city) {
+      setError('Vul alle verplichte velden in.');
+      return;
+    }
+
+    if (items.length === 0) {
+      setError('Je winkelwagen is leeg.');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
+      const orderId = `ord_${Date.now()}`;
+
+      const response = await fetch('/api/payments/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: {
+            currency: 'EUR',
+            value: total.toFixed(2),
+          },
+          description: `Bestelling ${orderId} — CarStore Parts`,
+          redirectUrl: `${siteUrl}/betalen/${orderId}/`,
+          webhookUrl: `${siteUrl}/api/payments/webhook`,
+          metadata: {
+            orderId,
+            customer: formData,
+            items: items.map((item) => ({
+              product_id: item.product_id,
+              sku: item.sku,
+              title: item.title,
+              quantity: item.quantity,
+              unit_price_excl: item.unit_price_excl,
+              vat_rate: item.vat_rate,
+            })),
+          },
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Betaling starten mislukt');
+      }
+
+      if (data.checkoutUrl) {
+        clearCart();
+        window.location.href = data.checkoutUrl;
+      } else {
+        throw new Error('Geen betaal-URL ontvangen');
+      }
+    } catch (err: any) {
+      setError(err.message || 'Er is iets misgegaan. Probeer het opnieuw.');
+      setLoading(false);
+    }
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-black text-white">
@@ -28,7 +114,7 @@ export default function CheckoutPage() {
             </Link>
           </div>
         ) : (
-          <div className="grid lg:grid-cols-2 gap-8">
+          <form onSubmit={handleSubmit} className="grid lg:grid-cols-2 gap-8">
             <div className="space-y-6">
               <div className="border border-white/10 rounded-2xl p-6 bg-white/[0.02]">
                 <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
@@ -36,15 +122,15 @@ export default function CheckoutPage() {
                   Factuur- & bezorgadres
                 </h2>
                 <div className="grid grid-cols-2 gap-4">
-                  <Input placeholder="Voornaam" className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600" />
-                  <Input placeholder="Achternaam" className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600" />
+                  <Input placeholder="Voornaam *" required value={formData.firstName} onChange={(e) => updateField('firstName', e.target.value)} className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600" />
+                  <Input placeholder="Achternaam *" required value={formData.lastName} onChange={(e) => updateField('lastName', e.target.value)} className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600" />
                 </div>
-                <Input placeholder="E-mail" type="email" className="mt-4 bg-white/5 border-white/10 text-white placeholder:text-zinc-600" />
-                <Input placeholder="Telefoon" className="mt-4 bg-white/5 border-white/10 text-white placeholder:text-zinc-600" />
-                <Input placeholder="Adres" className="mt-4 bg-white/5 border-white/10 text-white placeholder:text-zinc-600" />
+                <Input placeholder="E-mail *" type="email" required value={formData.email} onChange={(e) => updateField('email', e.target.value)} className="mt-4 bg-white/5 border-white/10 text-white placeholder:text-zinc-600" />
+                <Input placeholder="Telefoon" value={formData.phone} onChange={(e) => updateField('phone', e.target.value)} className="mt-4 bg-white/5 border-white/10 text-white placeholder:text-zinc-600" />
+                <Input placeholder="Adres *" required value={formData.address} onChange={(e) => updateField('address', e.target.value)} className="mt-4 bg-white/5 border-white/10 text-white placeholder:text-zinc-600" />
                 <div className="grid grid-cols-2 gap-4 mt-4">
-                  <Input placeholder="Postcode" className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600" />
-                  <Input placeholder="Plaats" className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600" />
+                  <Input placeholder="Postcode *" required value={formData.postalCode} onChange={(e) => updateField('postalCode', e.target.value)} className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600" />
+                  <Input placeholder="Plaats *" required value={formData.city} onChange={(e) => updateField('city', e.target.value)} className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600" />
                 </div>
               </div>
 
@@ -53,8 +139,8 @@ export default function CheckoutPage() {
                   <span className="w-8 h-8 rounded-lg bg-[#c8102e]/10 flex items-center justify-center text-[#c8102e] text-sm">2</span>
                   Bedrijf (optioneel)
                 </h2>
-                <Input placeholder="Bedrijfsnaam" className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600" />
-                <Input placeholder="BTW-nummer" className="mt-4 bg-white/5 border-white/10 text-white placeholder:text-zinc-600" />
+                <Input placeholder="Bedrijfsnaam" value={formData.company} onChange={(e) => updateField('company', e.target.value)} className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600" />
+                <Input placeholder="BTW-nummer" value={formData.vatNumber} onChange={(e) => updateField('vatNumber', e.target.value)} className="mt-4 bg-white/5 border-white/10 text-white placeholder:text-zinc-600" />
               </div>
 
               <div className="border border-white/10 rounded-2xl p-6 bg-white/[0.02]">
@@ -104,17 +190,32 @@ export default function CheckoutPage() {
                 </div>
                 <div className="flex justify-between font-bold text-xl pt-4 border-t border-white/10">
                   <span>Totaal</span>
-                  <span>€ {getTotal().toFixed(2)}</span>
+                  <span>€ {total.toFixed(2)}</span>
                 </div>
               </div>
-              <Button className="w-full mt-6 bg-[#c8102e] hover:bg-[#a00d24] text-black font-bold py-6 rounded-xl" disabled>
-                Betalen met iDEAL
+              {error && (
+                <div className="mt-4 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+                  {error}
+                </div>
+              )}
+              <Button
+                type="submit"
+                disabled={loading}
+                className="w-full mt-6 bg-[#c8102e] hover:bg-[#a00d24] text-black font-bold py-6 rounded-xl"
+              >
+                {loading ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <Loader2 className="w-5 h-5 animate-spin" /> Bezig...
+                  </span>
+                ) : (
+                  'Betalen met iDEAL'
+                )}
               </Button>
               <p className="text-xs text-zinc-500 mt-3 text-center">
-                Betaling via Mollie komt in de volgende fase.
+                Veilig betalen via Mollie. Je wordt doorgestuurd naar je bank.
               </p>
             </div>
-          </div>
+          </form>
         )}
       </main>
       <footer className="border-t border-white/10 py-8 bg-black">
