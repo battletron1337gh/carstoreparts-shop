@@ -149,14 +149,53 @@ export async function getBrands(): Promise<PlanPartsBrand[]> {
   return res.data.results;
 }
 
+const BRAND_ALIASES: Record<string, string[]> = {
+  VOLKSWAGEN: ['VW'],
+  VW: ['VOLKSWAGEN'],
+  MERCEDES: ['MERCEDES-BENZ'],
+  'MERCEDES BENZ': ['MERCEDES-BENZ'],
+  OPEL: ['VAUXHALL'],
+  VAUXHALL: ['OPEL'],
+  CITROEN: ['CITROËN'],
+  CITROËN: ['CITROEN'],
+  RENAULT: ['RENAULT'],
+  PEUGEOT: ['PEUGEOT'],
+  FORD: ['FORD'],
+  BMW: ['BMW'],
+  AUDI: ['AUDI'],
+  TOYOTA: ['TOYOTA'],
+  NISSAN: ['NISSAN'],
+  HONDA: ['HONDA'],
+  HYUNDAI: ['HYUNDAI'],
+  KIA: ['KIA'],
+  SEAT: ['SEAT'],
+  SKODA: ['SKODA'],
+};
+
 export async function findBrand(brandName: string): Promise<PlanPartsBrand | null> {
   const brands = await getBrands();
   const normalized = brandName.toUpperCase().trim();
-  return (
-    brands.find((b) => b.brand.toUpperCase() === normalized) ||
-    brands.find((b) => b.brand.toUpperCase().includes(normalized)) ||
-    null
-  );
+
+  // Exact match
+  const exact = brands.find((b) => b.brand.toUpperCase() === normalized);
+  if (exact) return exact;
+
+  // Alias match
+  const aliases = BRAND_ALIASES[normalized] || [];
+  for (const alias of aliases) {
+    const match = brands.find((b) => b.brand.toUpperCase() === alias);
+    if (match) return match;
+  }
+
+  // Contains match
+  const contains = brands.find((b) => b.brand.toUpperCase().includes(normalized));
+  if (contains) return contains;
+
+  // Reverse contains: search term is contained in brand name
+  const reverseContains = brands.find((b) => normalized.includes(b.brand.toUpperCase()));
+  if (reverseContains) return reverseContains;
+
+  return null;
 }
 
 export interface PlanPartsModel {
@@ -326,9 +365,9 @@ export async function searchKtype(params: {
 // --- Parts catalog ---
 
 export interface PlanPartsCategory {
-  category_id: number;
+  pt_id: number;
   name: string;
-  parent_id: number | null;
+  article_count?: number;
 }
 
 export async function getCategoriesForKtype(ktype: string): Promise<PlanPartsCategory[]> {
@@ -348,40 +387,54 @@ export async function getCategoriesForKtype(ktype: string): Promise<PlanPartsCat
 }
 
 export interface PlanPartsArticle {
-  art_id: string;
+  art_id: number;
   brand: string;
   number: string;
   name: string;
   supplier: string;
-  ean: string | null;
-  oem_numbers: string[];
-  criteria: Record<string, string>;
-  images: string[];
-  price?: number;
+  category: string;
+  fitting_position?: string | null;
+  vehicle_criteria?: Array<{ criteria_name: string; value: string; unit?: string | null }>;
 }
 
 export async function getCatalogArticles(params: {
   ktype: string;
-  category_id?: number;
+  pt_id?: number;
   limit?: number;
 }): Promise<PlanPartsArticle[]> {
-  const cacheKey = `${params.ktype}_${params.category_id || 'all'}_${params.limit || 20}`;
+  const cacheKey = `${params.ktype}_${params.pt_id || 'all'}_${params.limit || 20}`;
   const cached = await getCachedResponse<PlanPartsArticle[]>('plan.parts', '/aftermarket/catalog/articles', cacheKey);
   if (cached) return cached;
 
-  const res = await planPartsRequest<{ count: number; results: PlanPartsArticle[] }>('/aftermarket/catalog/articles', {
-    params: {
-      ktype: params.ktype,
-      category_id: params.category_id,
-      limit: params.limit || 20,
-    },
+  const requestParams: Record<string, string | number> = {
+    ktype: params.ktype,
+    limit: params.limit || 20,
+  };
+  if (params.pt_id) {
+    requestParams.pt_id = params.pt_id;
+  }
+
+  const res = await planPartsRequest<{ count: number; results: any[] }>('/aftermarket/catalog/articles', {
+    params: requestParams,
   });
   if (!res.success || !res.data) {
     console.error('plan.parts catalog articles error:', res.error);
     return [];
   }
-  await setCachedResponse('plan.parts', '/aftermarket/catalog/articles', cacheKey, res.data.results, 14);
-  return res.data.results;
+
+  const articles: PlanPartsArticle[] = res.data.results.map((item) => ({
+    art_id: item.art_id,
+    brand: item.brand,
+    number: item.article_nr || item.number || '',
+    name: item.product_name || item.name || '',
+    supplier: item.sup_id ? String(item.sup_id) : item.brand,
+    category: item.category || '',
+    fitting_position: item.fitting_position || null,
+    vehicle_criteria: item.vehicle_criteria || [],
+  }));
+
+  await setCachedResponse('plan.parts', '/aftermarket/catalog/articles', cacheKey, articles, 14);
+  return articles;
 }
 
 export async function searchArticles(query: string): Promise<PlanPartsArticle[]> {

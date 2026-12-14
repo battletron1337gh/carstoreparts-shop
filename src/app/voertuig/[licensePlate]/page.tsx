@@ -5,7 +5,7 @@ import { ProductCard } from '@/components/product-card';
 import { getCategories, getProducts } from '@/lib/data/products';
 import { createClient } from '@/lib/supabase/server';
 import { normalizeKenteken } from '@/lib/rdw';
-import { resolveVehicle, getCatalogArticles, PlanPartsArticle } from '@/lib/plan-parts';
+import { resolveVehicle, getCatalogArticles, getCategoriesForKtype, PlanPartsArticle } from '@/lib/plan-parts';
 import { ProductWithDetails } from '@/types/database';
 import { Car, AlertTriangle, CheckCircle2, HelpCircle, ChevronRight, Wrench } from 'lucide-react';
 
@@ -91,7 +91,21 @@ export default async function VehiclePartsPage({ params, searchParams }: Props) 
   let aftermarketArticles: PlanPartsArticle[] = [];
   if (ktype) {
     try {
-      aftermarketArticles = await getCatalogArticles({ ktype, limit: 50 });
+      const categories = await getCategoriesForKtype(ktype);
+      const popularNames = ['brake pad', 'oil filter', 'air filter', 'wiper blade', 'spark plug'];
+      const popularCategories = categories.filter((c) =>
+        popularNames.some((name) => c.name.toLowerCase().includes(name))
+      );
+
+      const limitPerCategory = 5;
+      for (const cat of popularCategories.slice(0, 4)) {
+        const articles = await getCatalogArticles({
+          ktype,
+          pt_id: cat.pt_id,
+          limit: limitPerCategory,
+        });
+        aftermarketArticles.push(...articles);
+      }
     } catch (err) {
       console.error('plan.parts catalog articles error:', err);
     }
@@ -338,26 +352,13 @@ export default async function VehiclePartsPage({ params, searchParams }: Props) 
                       className="relative group rounded-2xl border border-white/10 bg-white/[0.02] p-4 hover:border-[#c8102e]/30 transition-colors"
                     >
                       <div className="aspect-square rounded-xl bg-zinc-900/50 mb-4 flex items-center justify-center overflow-hidden">
-                        {article.images && article.images.length > 0 ? (
-                          <img
-                            src={article.images[0]}
-                            alt={article.name}
-                            className="w-full h-full object-contain p-4"
-                          />
-                        ) : (
-                          <Wrench className="w-12 h-12 text-zinc-700" />
-                        )}
+                        <Wrench className="w-12 h-12 text-zinc-700" />
                       </div>
                       <p className="text-xs text-zinc-500 uppercase tracking-wider mb-1">{article.brand}</p>
                       <h3 className="font-semibold text-white mb-1 line-clamp-2">{article.name}</h3>
                       <p className="text-sm text-zinc-400 font-mono mb-3">{article.number}</p>
-                      {article.oem_numbers && article.oem_numbers.length > 0 && (
-                        <div className="mb-3">
-                          <p className="text-xs text-zinc-500 mb-1">OEM-nummers:</p>
-                          <p className="text-xs text-zinc-400 font-mono line-clamp-1">
-                            {article.oem_numbers.slice(0, 3).join(', ')}
-                          </p>
-                        </div>
+                      {article.fitting_position && (
+                        <p className="text-xs text-zinc-500 mb-3">Positie: {article.fitting_position}</p>
                       )}
                       <button
                         disabled

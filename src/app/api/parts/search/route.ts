@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { getCatalogArticles, PlanPartsArticle } from '@/lib/plan-parts';
+import { getCatalogArticles, getCategoriesForKtype, PlanPartsArticle } from '@/lib/plan-parts';
 
 export async function POST(request: NextRequest) {
   try {
@@ -66,7 +66,21 @@ export async function POST(request: NextRequest) {
     let aftermarketArticles: PlanPartsArticle[] = [];
     if (body.ktype) {
       try {
-        aftermarketArticles = await getCatalogArticles({ ktype: body.ktype, limit: 50 });
+        const categories = await getCategoriesForKtype(body.ktype);
+        const popularNames = ['brake pad', 'oil filter', 'air filter', 'wiper blade', 'spark plug'];
+        const popularCategories = categories.filter((c) =>
+          popularNames.some((name) => c.name.toLowerCase().includes(name))
+        );
+
+        const limitPerCategory = 5;
+        for (const cat of popularCategories.slice(0, 4)) {
+          const articles = await getCatalogArticles({
+            ktype: body.ktype,
+            pt_id: cat.pt_id,
+            limit: limitPerCategory,
+          });
+          aftermarketArticles.push(...articles);
+        }
       } catch (err) {
         console.error('plan.parts catalog articles error:', err);
       }
@@ -124,9 +138,9 @@ export async function POST(request: NextRequest) {
         brand: article.brand,
         supplier: article.supplier,
         number: article.number,
-        oemNumbers: article.oem_numbers || [],
-        images: article.images || [],
-        criteria: article.criteria || {},
+        category: article.category,
+        fittingPosition: article.fitting_position,
+        criteria: article.vehicle_criteria || [],
         source: 'plan.parts',
         confidence: 'likely',
       })),
